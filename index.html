@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proglish — Английский для IT и программистов</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --accent: #22d3ee;
+    --accent2: #a78bfa;
+    --success: #34d399;
+    --danger: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: linear-gradient(160deg, #0f172a 0%, #1e1b4b 40%, #0f172a 100%);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 16px;
+    line-height: 1.5;
+  }
+
+  .container { max-width: 960px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 20px;
+    padding: 16px;
+  }
+
+  h1 {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: clamp(1.6rem, 4vw, 2.3rem);
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 6px;
+  }
+
+  .subtitle { color: var(--muted); font-size: 0.95rem; }
+  .author {
+    margin-top: 8px;
+    font-size: 0.9rem;
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  .score-board {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    margin: 16px 0 20px;
+    flex-wrap: wrap;
+  }
+
+  .score-item {
+    background: var(--card);
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+  }
+
+  .score-item span { color: var(--accent); font-weight: 700; }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .tab-btn {
+    background: var(--card);
+    border: 1px solid #334155;
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+  }
+
+  .tab-btn:hover, .tab-btn.active {
+    background: linear-gradient(135deg, #0891b2, #7c3aed);
+    border-color: transparent;
+    transform: translateY(-2px);
+  }
+
+  .panel {
+    display: none;
+    background: var(--card);
+    border-radius: 16px;
+    padding: 24px;
+    border: 1px solid #334155;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+
+  .panel.active { display: block; }
+
+  h2 { font-size: 1.25rem; margin-bottom: 8px; }
+
+  .level-info {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.9rem;
+  }
+
+  .progress {
+    height: 8px;
+    background: #334155;
+    border-radius: 4px;
+    margin: 12px 0 18px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    width: 0%;
+    transition: width 0.35s ease;
+  }
+
+  .match-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  @media (max-width: 560px) {
+    .match-grid { grid-template-columns: 1fr; }
+  }
+
+  .match-card {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 14px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.98rem;
+    min-height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .match-card:hover { border-color: var(--accent); }
+  .match-card.selected {
+    border-color: var(--accent);
+    background: rgba(34, 211, 238, 0.15);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.25);
+  }
+  .match-card.correct {
+    border-color: var(--success);
+    background: rgba(52, 211, 153, 0.18);
+    pointer-events: none;
+  }
+  .match-card.wrong {
+    border-color: var(--danger);
+    animation: shake 0.4s;
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  .pic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 14px;
+  }
+
+  .pic-card {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    padding: 16px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .pic-card .emoji { font-size: 2.6rem; line-height: 1; }
+  .pic-card .label { font-size: 0.85rem; color: var(--muted); }
+
+  .pic-card:hover { border-color: var(--accent); }
+  .pic-card.selected {
+    border-color: var(--accent);
+    background: rgba(34, 211, 238, 0.12);
+  }
+  .pic-card.correct {
+    border-color: var(--success);
+    background: rgba(52, 211, 153, 0.18);
+    pointer-events: none;
+  }
+  .pic-card.wrong {
+    border-color: var(--danger);
+    animation: shake 0.4s;
+  }
+
+  .word-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    justify-content: center;
+  }
+
+  .word-chip {
+    background: #0f172a;
+    border: 2px solid #475569;
+    border-radius: 20px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    transition: all 0.2s;
+  }
+
+  .word-chip:hover { border-color: var(--accent); }
+  .word-chip.used {
+    opacity: 0.35;
+    pointer-events: none;
+  }
+  .word-chip.selected {
+    border-color: var(--accent2);
+    background: rgba(167, 139, 250, 0.2);
+  }
+
+  .question {
+    font-size: 1.15rem;
+    margin-bottom: 16px;
+    font-weight: 600;
+  }
+
+  .options { display: flex; flex-direction: column; gap: 10px; }
+
+  .option {
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 13px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+  }
+
+  .option:hover { border-color: var(--accent); }
+  .option.correct { border-color: var(--success); background: rgba(52,211,153,0.18); }
+  .option.wrong { border-color: var(--danger); background: rgba(248,113,113,0.12); }
+
+  .hangman-word {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.8rem;
+    letter-spacing: 0.35em;
+    text-align: center;
+    margin: 20px 0;
+    min-height: 50px;
+  }
+
+  .hangman-hint {
+    text-align: center;
+    color: var(--muted);
+    margin-bottom: 12px;
+    font-size: 0.95rem;
+  }
+
+  .hangman-status {
+    text-align: center;
+    margin-bottom: 16px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  .key {
+    width: 38px;
+    height: 42px;
+    background: #0f172a;
+    border: 1px solid #475569;
+    border-radius: 8px;
+    color: var(--text);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.15s;
+  }
+
+  .key:hover:not(:disabled) { border-color: var(--accent); background: rgba(34,211,238,0.1); }
+  .key:disabled { opacity: 0.4; cursor: default; }
+  .key.correct-key { background: rgba(52,211,153,0.25); border-color: var(--success); }
+  .key.wrong-key { background: rgba(248,113,113,0.2); border-color: var(--danger); }
+
+  .hangman-drawing {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.95rem;
+    line-height: 1.25;
+    color: var(--muted);
+    margin-bottom: 12px;
+    white-space: pre;
+  }
+
+  .blank-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+  }
+
+  .blank {
+    display: inline-block;
+    min-width: 110px;
+    border-bottom: 2px solid var(--accent);
+    margin: 0 4px;
+    text-align: center;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .blank.filled { color: var(--success); border-color: var(--success); }
+
+  .blank-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  .blank-chip {
+    background: #0f172a;
+    border: 2px solid #475569;
+    border-radius: 20px;
+    padding: 8px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .blank-chip:hover { border-color: var(--accent); }
+  .blank-chip.used { opacity: 0.3; pointer-events: none; }
+
+  .btn {
+    background: linear-gradient(135deg, #0891b2, #7c3aed);
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.95rem;
+    margin-top: 16px;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+
+  .btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(124, 58, 237, 0.4);
+  }
+
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid #475569;
+    margin-left: 8px;
+  }
+
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 500;
+    display: none;
+  }
+
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(52,211,153,0.15); color: var(--success); }
+  .feedback.err { background: rgba(248,113,113,0.15); color: var(--danger); }
+
+  .finish-screen {
+    text-align: center;
+    padding: 30px 10px;
+  }
+
+  .finish-screen h2 {
+    font-size: 1.7rem;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+
+  .hidden { display: none !important; }
+
+  .hint {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 32px;
+    color: var(--muted);
+    font-size: 0.82rem;
+    line-height: 1.5;
+  }
+
+  footer .author-line {
+    color: var(--accent2);
+    font-weight: 600;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>⚡ Proglish</h1>
+    <p class="subtitle">Proglish — интерактивная игра по английскому для IT и программистов</p>
+    <p class="author">Автор игры: Ведерникова С. А.</p>
+  </header>
+
+  <div class="score-board">
+    <div class="score-item">Очки: <span id="score">0</span></div>
+    <div class="score-item">Уровень: <span id="level">1</span></div>
+    <div class="score-item">Серия: <span id="streak">0</span></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showPanel('match', this)">🔗 Слова</button>
+    <button class="tab-btn" onclick="showPanel('picture', this)">🖼️ Картинки</button>
+    <button class="tab-btn" onclick="showPanel('quiz', this)">❓ Викторина</button>
+    <button class="tab-btn" onclick="showPanel('code', this)">💻 Код-квиз</button>
+    <button class="tab-btn" onclick="showPanel('hangman', this)">🎯 Виселица</button>
+    <button class="tab-btn" onclick="showPanel('blanks', this)">✏️ Пропуски</button>
+  </div>
+
+  <!-- 1. MATCHING WORDS -->
+  <div id="match" class="panel active">
+    <h2>Сопоставь английское ↔ русское</h2>
+    <p class="hint">
+      <b>Как играть:</b> Нажми сначала на английское или русское слово, потом на его пару. 
+      Правильная пара подсветится зелёным. Нужно найти все 8 пар. 
+      За каждую пару +10 очков, за полную победу +20 бонус.
+    </p>
+    <div class="progress"><div class="progress-bar" id="match-progress"></div></div>
+    <div class="match-grid" id="match-grid"></div>
+    <button class="btn" onclick="resetMatch()">Новая партия</button>
+    <div class="feedback" id="match-feedback"></div>
+  </div>
+
+  <!-- 2. PICTURE MATCH -->
+  <div id="picture" class="panel">
+    <h2>Картинка → слово</h2>
+    <p class="hint">
+      <b>Как играть:</b> Сначала кликни на картинку (эмодзи), затем выбери подходящее английское слово внизу. 
+      Правильный ответ подсветится зелёным. Собери все 8 пар.
+    </p>
+    <div class="progress"><div class="progress-bar" id="pic-progress"></div></div>
+    <div class="pic-grid" id="pic-grid"></div>
+    <div class="word-bank" id="pic-words"></div>
+    <button class="btn" onclick="resetPicture()">Новая партия</button>
+    <div class="feedback" id="pic-feedback"></div>
+  </div>
+
+  <!-- 3. QUIZ -->
+  <div id="quiz" class="panel">
+    <h2>Викторина по учебнику</h2>
+    <p class="hint">
+      <b>Как играть:</b> Читай вопрос и выбирай один из 4 вариантов ответа.<br>
+      После выбора сразу видно правильный ответ и короткое объяснение из учебника.<br>
+      Жми «Следующий», чтобы перейти дальше. +15 за верный ответ, −5 за ошибку.
+    </p>
+    <p class="hint">
+      <b>Как играть:</b> Читай вопрос и выбирай один правильный вариант ответа. 
+      После выбора сразу видно, правильно или нет. Можно переходить к следующему вопросу.
+      Вопросы основаны на текстах учебника Холопова.
+    </p>
+    <div class="progress"><div class="progress-bar" id="quiz-progress"></div></div>
+    <div class="level-info" id="quiz-counter">Вопрос 1</div>
+    <div class="question" id="quiz-question"></div>
+    <div class="options" id="quiz-options"></div>
+    <div class="feedback" id="quiz-feedback"></div>
+    <button class="btn" id="quiz-next" onclick="nextQuiz()" disabled>Следующий →</button>
+  </div>
+
+  <!-- 4. CODE QUIZ -->
+  <div id="code" class="panel">
+    <h2>Код-квиз (программирование)</h2>
+    <p class="hint">
+      <b>Как играть:</b> Вопросы по настоящей IT- и программистской лексике (bug, IDE, API, frontend и т.д.).<br>
+      Выбирай правильный вариант. После ответа можно сразу идти дальше.<br>
+      +15 за правильный ответ, −5 за неправильный.
+    </p>
+    <p class="hint">
+      <b>Как играть:</b> Выбери правильный перевод или значение IT-термина. 
+      Здесь собраны слова из мира программирования: bug, debugging, API, frontend и другие.
+    </p>
+    <div class="progress"><div class="progress-bar" id="code-progress"></div></div>
+    <div class="level-info" id="code-counter">Вопрос 1</div>
+    <div class="question" id="code-question"></div>
+    <div class="options" id="code-options"></div>
+    <div class="feedback" id="code-feedback"></div>
+    <button class="btn" id="code-next" onclick="nextCode()" disabled>Следующий →</button>
+  </div>
+
+  <!-- 5. HANGMAN -->
+  <div id="hangman" class="panel">
+    <h2>Виселица — IT слова</h2>
+    <p class="hint">
+      <b>Как играть:</b> Угадай скрытое IT-слово по буквам.<br>
+      • Есть подсказка на английском.<br>
+      • Кликай буквы на клавиатуре внизу.<br>
+      • 6 ошибок — и человечек повешен (проигрыш).<br>
+      • Угадал слово целиком — +25 очков.
+    </p>
+    <p class="hint">
+      <b>Как играть:</b> Угадывай буквы IT-слова, нажимая на клавиатуру ниже. 
+      Есть подсказка на английском. У тебя 6 попыток. 
+      Угадал слово целиком — победа!
+    </p>
+    <div class="hangman-drawing" id="hangman-art"></div>
+    <div class="hangman-status">Ошибок: <span id="hang-wrong">0</span> / 6</div>
+    <div class="hangman-hint" id="hang-hint"></div>
+    <div class="hangman-word" id="hang-word"></div>
+    <div class="keyboard" id="hang-keys"></div>
+    <button class="btn" onclick="newHangman()">Новое слово</button>
+    <div class="feedback" id="hang-feedback"></div>
+  </div>
+
+  <!-- 6. FILL BLANKS -->
+  <div id="blanks" class="panel">
+    <h2>Заполни пропуски</h2>
+    <p class="hint">
+      <b>Как играть:</b> В тексте есть пропуски. Кликай на слова внизу по порядку — они будут вставляться в пропуски. 
+      Когда все пропуски заполнены, нажми «Проверить». 
+      Предложения взяты из учебника и типичных IT-контекстов.
+    </p>
+    <div class="progress"><div class="progress-bar" id="blank-progress"></div></div>
+    <div class="level-info" id="blank-counter">Текст 1</div>
+    <div class="blank-text" id="blank-text"></div>
+    <div class="blank-options" id="blank-options"></div>
+    <button class="btn" id="blank-check" onclick="checkBlanks()" disabled>Проверить</button>
+    <button class="btn btn-secondary" onclick="nextBlank()">Следующий текст</button>
+    <div class="feedback" id="blank-feedback"></div>
+  </div>
+
+  <footer>
+    Основано на учебном пособии В. Б. Холопова «Английский язык для студентов IT-специальностей» (Саранск, 2017)<br>
+    <span class="author-line">Автор игры: Ведерникова С. А.</span>
+  </footer>
+</div>
+
+<script>
+const matchPairs = [
+  { en: "computer literacy", ru: "компьютерная грамотность" },
+  { en: "software", ru: "программное обеспечение" },
+  { en: "hardware", ru: "аппаратное обеспечение" },
+  { en: "screenshot", ru: "снимок экрана" },
+  { en: "screensaver", ru: "заставка" },
+  { en: "folder", ru: "папка" },
+  { en: "to freeze", ru: "зависать" },
+  { en: "to crash", ru: "вылетать / падать" },
+  { en: "programming language", ru: "язык программирования" },
+  { en: "to process data", ru: "обрабатывать данные" },
+  { en: "keyboard", ru: "клавиатура" },
+  { en: "to download", ru: "скачивать" },
+  { en: "network", ru: "сеть" },
+  { en: "database", ru: "база данных" },
+  { en: "bug", ru: "ошибка в коде" },
+  { en: "algorithm", ru: "алгоритм" },
+  { en: "monitor", ru: "монитор" },
+  { en: "hard drive", ru: "жёсткий диск" },
+  { en: "operating system", ru: "операционная система" },
+  { en: "firewall", ru: "брандмауэр" },
+  { en: "virus", ru: "вирус" },
+  { en: "backup", ru: "резервная копия" },
+  { en: "server", ru: "сервер" },
+  { en: "interface", ru: "интерфейс" },
+  { en: "compiler", ru: "компилятор" },
+  { en: "debugging", ru: "отладка" },
+  { en: "cloud", ru: "облако / облачное хранилище" },
+  { en: "router", ru: "роутер" }
+];
+
+const pictureItems = [
+  { emoji: "💻", word: "laptop", label: "portable computer" },
+  { emoji: "⌨️", word: "keyboard", label: "input device" },
+  { emoji: "🖱️", word: "mouse", label: "pointing device" },
+  { emoji: "🖥️", word: "monitor", label: "display" },
+  { emoji: "🖨️", word: "printer", label: "output device" },
+  { emoji: "📁", word: "folder", label: "directory" },
+  { emoji: "📄", word: "file", label: "document" },
+  { emoji: "🌐", word: "internet", label: "global network" },
+  { emoji: "📧", word: "email", label: "electronic mail" },
+  { emoji: "🔒", word: "password", label: "security" },
+  { emoji: "💾", word: "hard drive", label: "storage" },
+  { emoji: "📱", word: "smartphone", label: "mobile device" },
+  { emoji: "🦠", word: "virus", label: "malware" },
+  { emoji: "☁️", word: "cloud", label: "online storage" },
+  { emoji: "🎮", word: "game", label: "entertainment" },
+  { emoji: "🔌", word: "plug", label: "connect power" }
+];
+
+const quizQuestions = [
+  {
+    q: "What does 'computer literacy' mean?",
+    options: [
+      "The ability to use computers and related technology efficiently",
+      "Knowing how to write only complex programs",
+      "Owning the most expensive computer",
+      "Playing games every day"
+    ],
+    correct: 0,
+    explanation: "Computer literacy is the ability to use computers efficiently, from elementary use to programming."
+  },
+  {
+    q: "Какой символ стал символом Computer Age?",
+    options: ["#", "@", "$", "&"],
+    correct: 1,
+    explanation: "The «at» sign – @ – has become the symbol of the Information / Computer Age."
+  },
+  {
+    q: "What is the main task of a computer according to the textbook?",
+    options: ["Playing games", "Processing data", "Making calls", "Printing only"],
+    correct: 1,
+    explanation: "Главная задача компьютера – обработка данных (to process data)."
+  },
+  {
+    q: "Что делает Ctrl + Z?",
+    options: ["Bold the text", "Copy", "Undo the last action", "Screenshot"],
+    correct: 2,
+    explanation: "Ctrl+Z (Command+Z) — Undo your last action."
+  },
+  {
+    q: "When does a screensaver appear?",
+    options: [
+      "Right before a crash",
+      "If the computer has remained idle for a while",
+      "Upon turning on",
+      "When you press power"
+    ],
+    correct: 1,
+    explanation: "Screensaver appears if a computer has remained idle for a while."
+  },
+  {
+    q: "Какой вариант НЕ является языком программирования?",
+    options: ["C++", "Java", "Bix", "Python"],
+    correct: 2,
+    explanation: "Bix — не язык программирования (из теста учебника)."
+  },
+  {
+    q: "What was special about Babbage's Analytical Engine?",
+    options: [
+      "It was the first mechanical calculator",
+      "It had memory and programs could be written for it",
+      "It used electricity",
+      "It was built in the 1970s"
+    ],
+    correct: 1,
+    explanation: "It is often seen as the first real computer because it had a kind of memory."
+  },
+  {
+    q: "Кто написал первую программу для Analytical Engine?",
+    options: ["Charles Babbage", "Ada Lovelace", "Alan Turing", "Bill Gates"],
+    correct: 1,
+    explanation: "Ada Lovelace is considered the first programmer in the world."
+  },
+  {
+    q: "Почему важна computer literacy?",
+    options: [
+      "Только для игр",
+      "Employers consider you more trainable and valuable",
+      "Она нужна только программистам",
+      "Компьютеры скоро исчезнут"
+    ],
+    correct: 1,
+    explanation: "As you increase your computer skills, you become a more valuable worker."
+  },
+  {
+    q: "What does RSI stand for in computer health issues?",
+    options: [
+      "Random System Interrupt",
+      "Repetitive Strain Injury",
+      "Rapid Software Install",
+      "Remote Server Interface"
+    ],
+    correct: 1,
+    explanation: "Repetitive Strain Injury — повреждение от повторяющихся движений (запястья и т.д.)."
+  }
+];
+
+const codeQuestions = [
+  { q: "Что означает 'bug' в программировании?", options: ["Насекомое", "Ошибка в программе", "Функция", "Комментарий"], correct: 1 },
+  { q: "What is 'debugging'?", options: ["Writing new code", "Finding and fixing errors", "Deleting the project", "Uploading to server"], correct: 1 },
+  { q: "Что такое 'algorithm'?", options: ["Красивый интерфейс", "Последовательность шагов для решения задачи", "Язык программирования", "ОС"], correct: 1 },
+  { q: "What does 'IDE' stand for?", options: ["Internet Data Exchange", "Integrated Development Environment", "Internal Drive Error", "Important Design Element"], correct: 1 },
+  { q: "Что делает 'git commit'?", options: ["Удаляет репозиторий", "Сохраняет изменения в локальной истории", "Скачивает файлы", "Открывает браузер"], correct: 1 },
+  { q: "What is a 'variable'?", options: ["A fixed number", "A named storage that can hold different values", "A type of virus", "Hardware component"], correct: 1 },
+  { q: "Что значит 'open source'?", options: ["Только платная программа", "ПО с открытым исходным кодом", "Секретный код компании", "Только мобильные приложения"], correct: 1 },
+  { q: "What is 'frontend'?", options: ["The part the user interacts with (UI)", "The database only", "The server hardware", "A programming language"], correct: 1 },
+  { q: "Что такое 'backend'?", options: ["Только дизайн", "Серверная часть приложения (логика, БД)", "Монитор", "Клавиатура"], correct: 1 },
+  { q: "What does 'API' stand for?", options: ["Application Programming Interface", "Advanced Program Installer", "Automatic Process Input", "Apple Program Index"], correct: 0 },
+  { q: "Что такое 'compiler'?", options: ["Антивирус", "Программа, переводящая код в машинный язык", "Игра", "Браузер"], correct: 1 },
+  { q: "What is 'refactoring'?", options: ["Deleting code", "Improving code structure without changing behaviour", "Adding new features only", "Writing documentation"], correct: 1 }
+];
+
+const hangmanWords = [
+  { word: "ALGORITHM", hint: "Step-by-step procedure to solve a problem" },
+  { word: "DATABASE", hint: "Organized collection of data" },
+  { word: "KEYBOARD", hint: "Input device with keys" },
+  { word: "SOFTWARE", hint: "Programs and applications" },
+  { word: "HARDWARE", hint: "Physical parts of a computer" },
+  { word: "COMPILER", hint: "Translates source code into machine code" },
+  { word: "DEBUGGING", hint: "Finding and fixing errors in code" },
+  { word: "FIREWALL", hint: "Security system that controls network traffic" },
+  { word: "INTERFACE", hint: "Point of interaction between user and system" },
+  { word: "NETWORK", hint: "Connected computers that share resources" },
+  { word: "PASSWORD", hint: "Secret word for authentication" },
+  { word: "PROCESSOR", hint: "The 'brain' of the computer (CPU)" },
+  { word: "BROWSER", hint: "Program used to access the World Wide Web" },
+  { word: "VARIABLE", hint: "Named storage for a value in programming" },
+  { word: "FUNCTION", hint: "Reusable block of code that performs a task" },
+  { word: "SERVER", hint: "Computer that provides services to other computers" },
+  { word: "BACKUP", hint: "Copy of data made for recovery" },
+  { word: "MALWARE", hint: "Malicious software" }
+];
+
+const blankTexts = [
+  {
+    text: "Computer ___ is the ability to use computers and related technology efficiently.",
+    answers: ["literacy"],
+    words: ["literacy", "hardware", "virus", "monitor"]
+  },
+  {
+    text: "The main task of a computer is to ___ data.",
+    answers: ["process"],
+    words: ["process", "delete", "print", "ignore"]
+  },
+  {
+    text: "If a computer has remained ___ for a while, a screensaver appears.",
+    answers: ["idle"],
+    words: ["idle", "busy", "broken", "online"]
+  },
+  {
+    text: "Ada Lovelace is considered the first ___ in the world.",
+    answers: ["programmer"],
+    words: ["programmer", "hacker", "designer", "manager"]
+  },
+  {
+    text: "Charles Babbage invented the Analytical ___, which is often seen as the first real computer.",
+    answers: ["Engine"],
+    words: ["Engine", "Mouse", "Screen", "Cable"]
+  },
+  {
+    text: "We use Ctrl + Z to ___ the last action.",
+    answers: ["undo"],
+    words: ["undo", "copy", "paste", "delete"]
+  },
+  {
+    text: "A ___ is an error in a computer program.",
+    answers: ["bug"],
+    words: ["bug", "feature", "folder", "pixel"]
+  },
+  {
+    text: "___ is the physical equipment of a computer system.",
+    answers: ["Hardware"],
+    words: ["Hardware", "Software", "Firmware", "Malware"]
+  },
+  {
+    text: "To keep your data safe you should regularly make a ___.",
+    answers: ["backup"],
+    words: ["backup", "screenshot", "password", "folder"]
+  },
+  {
+    text: "An ___ is a step-by-step set of instructions for solving a problem.",
+    answers: ["algorithm"],
+    words: ["algorithm", "interface", "monitor", "router"]
+  }
+];
+
+let score = 0, streak = 0, level = 1;
+
+function updateScore(points) {
+  score += points;
+  if (points > 0) {
+    streak++;
+    if (streak > 0 && streak % 5 === 0) level++;
+  } else {
+    streak = 0;
+  }
+  document.getElementById('score').textContent = score;
+  document.getElementById('streak').textContent = streak;
+  document.getElementById('level').textContent = level;
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function showPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+let selectedCard = null, matchedCount = 0, currentPairs = [];
+
+function resetMatch() {
+  matchedCount = 0;
+  selectedCard = null;
+  const pairs = shuffle(matchPairs).slice(0, 8);
+  currentPairs = pairs;
+
+  // Separate English and Russian, then mix everything thoroughly
+  const enCards = pairs.map((p, i) => ({ text: p.en, pairId: i, type: 'en' }));
+  const ruCards = pairs.map((p, i) => ({ text: p.ru, pairId: i, type: 'ru' }));
+  const cards = shuffle([...enCards, ...ruCards]);
+
+  const grid = document.getElementById('match-grid');
+  grid.innerHTML = '';
+  cards.forEach(c => {
+    const div = document.createElement('div');
+    div.className = 'match-card';
+    if (c.type === 'en') {
+      div.style.borderColor = '#22d3ee33';
+    }
+    div.textContent = c.text;
+    div.dataset.pairId = c.pairId;
+    div.onclick = () => selectMatch(div);
+    grid.appendChild(div);
+  });
+
+  document.getElementById('match-progress').style.width = '0%';
+  document.getElementById('match-feedback').className = 'feedback';
+}
+
+function selectMatch(card) {
+  if (card.classList.contains('correct') || card.classList.contains('selected')) return;
+
+  if (!selectedCard) {
+    selectedCard = card;
+    card.classList.add('selected');
+    return;
+  }
+
+  if (selectedCard.dataset.pairId === card.dataset.pairId && selectedCard !== card) {
+    selectedCard.classList.remove('selected');
+    selectedCard.classList.add('correct');
+    card.classList.add('correct');
+    matchedCount++;
+    updateScore(10);
+    selectedCard = null;
+
+    const progress = (matchedCount / currentPairs.length) * 100;
+    document.getElementById('match-progress').style.width = progress + '%';
+
+    if (matchedCount === currentPairs.length) {
+      const fb = document.getElementById('match-feedback');
+      fb.textContent = '🎉 Все пары найдены! +20 бонус';
+      fb.className = 'feedback show ok';
+      updateScore(20);
+    }
+  } else {
+    card.classList.add('wrong');
+    selectedCard.classList.add('wrong');
+    updateScore(-2);
+    const prev = selectedCard;
+    setTimeout(() => {
+      card.classList.remove('wrong');
+      prev.classList.remove('wrong', 'selected');
+      selectedCard = null;
+    }, 450);
+  }
+}
+
+let picSelected = null, picMatched = 0, picCurrent = [];
+
+function resetPicture() {
+  picMatched = 0;
+  picSelected = null;
+  picCurrent = shuffle(pictureItems).slice(0, 8);
+
+  const grid = document.getElementById('pic-grid');
+  grid.innerHTML = '';
+  picCurrent.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'pic-card';
+    div.innerHTML = '<div class="emoji">' + item.emoji + '</div><div class="label">' + item.label + '</div>';
+    div.dataset.idx = i;
+    div.onclick = () => selectPic(div, i);
+    grid.appendChild(div);
+  });
+
+  const bank = document.getElementById('pic-words');
+  bank.innerHTML = '';
+  const words = shuffle(picCurrent.map(p => p.word));
+  words.forEach(w => {
+    const chip = document.createElement('div');
+    chip.className = 'word-chip';
+    chip.textContent = w;
+    chip.dataset.word = w;
+    chip.onclick = () => selectWord(chip);
+    bank.appendChild(chip);
+  });
+
+  document.getElementById('pic-progress').style.width = '0%';
+  document.getElementById('pic-feedback').className = 'feedback';
+}
+
+function selectPic(div, idx) {
+  if (div.classList.contains('correct')) return;
+  document.querySelectorAll('.pic-card').forEach(c => c.classList.remove('selected'));
+  div.classList.add('selected');
+  picSelected = { div, idx, word: picCurrent[idx].word };
+}
+
+function selectWord(chip) {
+  if (!picSelected || chip.classList.contains('used')) return;
+
+  if (chip.dataset.word === picSelected.word) {
+    picSelected.div.classList.remove('selected');
+    picSelected.div.classList.add('correct');
+    chip.classList.add('used');
+    picMatched++;
+    updateScore(12);
+    picSelected = null;
+
+    document.getElementById('pic-progress').style.width = (picMatched / picCurrent.length * 100) + '%';
+
+    if (picMatched === picCurrent.length) {
+      const fb = document.getElementById('pic-feedback');
+      fb.textContent = '🎉 Все картинки угаданы! +25 бонус';
+      fb.className = 'feedback show ok';
+      updateScore(25);
+    }
+  } else {
+    chip.classList.add('wrong');
+    updateScore(-3);
+    setTimeout(() => chip.classList.remove('wrong'), 400);
+  }
+}
+
+let quizIndex = 0, quizAnswered = false;
+
+function loadQuiz() {
+  if (quizIndex >= quizQuestions.length) {
+    document.getElementById('quiz-question').innerHTML = '<div class="finish-screen"><h2>🏆 Викторина пройдена!</h2><p>Отличная работа с материалом учебника!</p></div>';
+    document.getElementById('quiz-options').innerHTML = '';
+    document.getElementById('quiz-next').classList.add('hidden');
+    return;
+  }
+
+  quizAnswered = false;
+  const q = quizQuestions[quizIndex];
+  document.getElementById('quiz-question').textContent = q.q;
+  document.getElementById('quiz-counter').textContent = 'Вопрос ' + (quizIndex + 1) + ' / ' + quizQuestions.length;
+  document.getElementById('quiz-progress').style.width = (quizIndex / quizQuestions.length * 100) + '%';
+
+  const opts = document.getElementById('quiz-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt;
+    div.onclick = () => answerQuiz(i);
+    opts.appendChild(div);
+  });
+
+  document.getElementById('quiz-feedback').className = 'feedback';
+  document.getElementById('quiz-next').disabled = true;
+}
+
+function answerQuiz(idx) {
+  if (quizAnswered) return;
+  quizAnswered = true;
+  const q = quizQuestions[quizIndex];
+  const options = document.querySelectorAll('#quiz-options .option');
+
+  options.forEach((o, i) => {
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('quiz-feedback');
+  if (idx === q.correct) {
+    fb.textContent = '✅ Правильно! ' + (q.explanation || '');
+    fb.className = 'feedback show ok';
+    updateScore(15);
+  } else {
+    fb.textContent = '❌ Неверно. ' + (q.explanation || '');
+    fb.className = 'feedback show err';
+    updateScore(-5);
+  }
+
+  document.getElementById('quiz-next').disabled = false;
+  document.getElementById('quiz-progress').style.width = ((quizIndex + 1) / quizQuestions.length * 100) + '%';
+}
+
+function nextQuiz() {
+  quizIndex++;
+  loadQuiz();
+}
+
+let codeIndex = 0, codeAnswered = false;
+
+function loadCode() {
+  if (codeIndex >= codeQuestions.length) {
+    document.getElementById('code-question').innerHTML = '<div class="finish-screen"><h2>💻 Код-квиз завершён!</h2><p>Ты хорошо знаешь IT-лексику!</p></div>';
+    document.getElementById('code-options').innerHTML = '';
+    document.getElementById('code-next').classList.add('hidden');
+    return;
+  }
+
+  codeAnswered = false;
+  const q = codeQuestions[codeIndex];
+  document.getElementById('code-question').textContent = q.q;
+  document.getElementById('code-counter').textContent = 'Вопрос ' + (codeIndex + 1) + ' / ' + codeQuestions.length;
+  document.getElementById('code-progress').style.width = (codeIndex / codeQuestions.length * 100) + '%';
+
+  const opts = document.getElementById('code-options');
+  opts.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt;
+    div.onclick = () => answerCode(i);
+    opts.appendChild(div);
+  });
+
+  document.getElementById('code-feedback').className = 'feedback';
+  document.getElementById('code-next').disabled = true;
+}
+
+function answerCode(idx) {
+  if (codeAnswered) return;
+  codeAnswered = true;
+  const q = codeQuestions[codeIndex];
+  const options = document.querySelectorAll('#code-options .option');
+
+  options.forEach((o, i) => {
+    if (i === q.correct) o.classList.add('correct');
+    else if (i === idx) o.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('code-feedback');
+  if (idx === q.correct) {
+    fb.textContent = '✅ Верно!';
+    fb.className = 'feedback show ok';
+    updateScore(15);
+  } else {
+    fb.textContent = '❌ Неправильно. Запомни этот термин.';
+    fb.className = 'feedback show err';
+    updateScore(-5);
+  }
+
+  document.getElementById('code-next').disabled = false;
+  document.getElementById('code-progress').style.width = ((codeIndex + 1) / codeQuestions.length * 100) + '%';
+}
+
+function nextCode() {
+  codeIndex++;
+  loadCode();
+}
+
+const hangmanStages = [
+  '  +---+\\n  |   |\\n      |\\n      |\\n      |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n      |\\n      |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n  |   |\\n      |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n /|   |\\n      |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n /|\\\\  |\\n      |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n /|\\\\  |\\n /    |\\n      |\\n=========',
+  '  +---+\\n  |   |\\n  O   |\\n /|\\\\  |\\n / \\\\  |\\n      |\\n========='
+];
+
+let hangWord = '', hangHint = '', hangGuessed = [], hangWrong = 0, hangOver = false;
+
+function newHangman() {
+  const item = hangmanWords[Math.floor(Math.random() * hangmanWords.length)];
+  hangWord = item.word;
+  hangHint = item.hint;
+  hangGuessed = [];
+  hangWrong = 0;
+  hangOver = false;
+
+  document.getElementById('hang-hint').textContent = 'Подсказка: ' + hangHint;
+  document.getElementById('hang-wrong').textContent = '0';
+  document.getElementById('hangman-art').textContent = hangmanStages[0].replace(/\\\\n/g, '\\n').replace(/\\n/g, String.fromCharCode(10));
+  document.getElementById('hang-feedback').className = 'feedback';
+
+  updateHangDisplay();
+
+  const keys = document.getElementById('hang-keys');
+  keys.innerHTML = '';
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach(letter => {
+    const btn = document.createElement('button');
+    btn.className = 'key';
+    btn.textContent = letter;
+    btn.onclick = () => guessLetter(letter, btn);
+    keys.appendChild(btn);
+  });
+}
+
+function updateHangDisplay() {
+  const display = hangWord.split('').map(l => hangGuessed.includes(l) ? l : '_').join(' ');
+  document.getElementById('hang-word').textContent = display;
+}
+
+function guessLetter(letter, btn) {
+  if (hangOver || hangGuessed.includes(letter)) return;
+
+  hangGuessed.push(letter);
+  btn.disabled = true;
+
+  if (hangWord.includes(letter)) {
+    btn.classList.add('correct-key');
+    updateHangDisplay();
+    if (hangWord.split('').every(l => hangGuessed.includes(l))) {
+      hangOver = true;
+      document.getElementById('hang-feedback').textContent = '🎉 Правильно! Слово: ' + hangWord;
+      document.getElementById('hang-feedback').className = 'feedback show ok';
+      updateScore(25);
+    }
+  } else {
+    btn.classList.add('wrong-key');
+    hangWrong++;
+    document.getElementById('hang-wrong').textContent = hangWrong;
+    const stage = hangmanStages[Math.min(hangWrong, 6)].replace(/\\\\n/g, '\\n').replace(/\\n/g, String.fromCharCode(10));
+    document.getElementById('hangman-art').textContent = stage;
+    if (hangWrong >= 6) {
+      hangOver = true;
+      document.getElementById('hang-feedback').textContent = '💀 Проигрыш. Слово было: ' + hangWord;
+      document.getElementById('hang-feedback').className = 'feedback show err';
+      updateScore(-8);
+    }
+  }
+}
+
+let blankIndex = 0, blankFilled = [];
+
+function loadBlank() {
+  if (blankIndex >= blankTexts.length) blankIndex = 0;
+
+  const item = blankTexts[blankIndex];
+  blankFilled = [];
+
+  let html = item.text;
+  item.answers.forEach((_, i) => {
+    html = html.replace('___', '<span class="blank" id="blank-' + i + '">______</span>');
+  });
+  document.getElementById('blank-text').innerHTML = html;
+  document.getElementById('blank-counter').textContent = 'Текст ' + (blankIndex + 1) + ' / ' + blankTexts.length;
+  document.getElementById('blank-progress').style.width = (blankIndex / blankTexts.length * 100) + '%';
+
+  const opts = document.getElementById('blank-options');
+  opts.innerHTML = '';
+  shuffle(item.words).forEach(w => {
+    const chip = document.createElement('div');
+    chip.className = 'blank-chip';
+    chip.textContent = w;
+    chip.onclick = () => fillBlank(w, chip);
+    opts.appendChild(chip);
+  });
+
+  document.getElementById('blank-check').disabled = true;
+  document.getElementById('blank-feedback').className = 'feedback';
+}
+
+function fillBlank(word, chip) {
+  const item = blankTexts[blankIndex];
+  if (blankFilled.length >= item.answers.length) return;
+
+  const idx = blankFilled.length;
+  const span = document.getElementById('blank-' + idx);
+  span.textContent = word;
+  span.classList.add('filled');
+  blankFilled.push(word);
+  chip.classList.add('used');
+
+  if (blankFilled.length === item.answers.length) {
+    document.getElementById('blank-check').disabled = false;
+  }
+}
+
+function checkBlanks() {
+  const item = blankTexts[blankIndex];
+  let correct = true;
+  item.answers.forEach((ans, i) => {
+    if (blankFilled[i].toLowerCase() !== ans.toLowerCase()) correct = false;
+  });
+
+  const fb = document.getElementById('blank-feedback');
+  if (correct) {
+    fb.textContent = '✅ Отлично! Все пропуски заполнены верно.';
+    fb.className = 'feedback show ok';
+    updateScore(20);
+  } else {
+    fb.textContent = '❌ Есть ошибки. Правильный ответ: ' + item.answers.join(', ');
+    fb.className = 'feedback show err';
+    updateScore(-5);
+  }
+  document.getElementById('blank-check').disabled = true;
+}
+
+function nextBlank() {
+  blankIndex++;
+  loadBlank();
+}
+
+resetMatch();
+resetPicture();
+loadQuiz();
+loadCode();
+newHangman();
+loadBlank();
+</script>
+</body>
+</html>
